@@ -22,6 +22,7 @@ import { Arquivo } from './entities/arquivo.entity.js';
 import { DetalheArquivo } from './entities/detalhe-arquivo.entity.js';
 import { ArquivoListagem } from './models/arquivo-listagem.model.js';
 import { EstatisticaPagina } from './models/estatistica-pagina.model.js';
+import { EstatisticaTotal } from './models/estatistica-total.model.js';
 import { ArquivoStorageUtil } from './utils/arquivo-storage.util.js';
 import { EstatisticaTextoUtil } from './utils/estatistica-texto.util.js';
 
@@ -123,6 +124,31 @@ export class ArquivosService implements OnModuleInit {
       totalLinhas: detalhe.totalLinhas,
       palavrasFrequentes: detalhe.palavrasFrequentes ?? [],
     }));
+  }
+
+  async buscarEstatisticaTotal(id: number): Promise<EstatisticaTotal> {
+    if (!(await this.arquivoRepository.existsBy({ id }))) {
+      throw new NotFoundException(`Arquivo ${id} não encontrado`);
+    }
+
+    const detalhes = await this.arquivoRepository.buscarDetalhesParaTotal(id);
+    const textoCompleto = detalhes
+      .map((detalhe) => detalhe.textoNormalizado)
+      .join(' ');
+
+    return {
+      totalPaginas: detalhes.length,
+      totalPalavras: detalhes.reduce(
+        (total, detalhe) => total + detalhe.totalPalavras,
+        0,
+      ),
+      totalLinhas: detalhes.reduce(
+        (total, detalhe) => total + detalhe.totalLinhas,
+        0,
+      ),
+      palavrasFrequentes:
+        EstatisticaTextoUtil.palavrasMaisFrequentes(textoCompleto),
+    };
   }
 
   async buscarArquivoOriginal(id: number): Promise<StreamableFile> {

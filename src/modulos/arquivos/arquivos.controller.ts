@@ -19,6 +19,7 @@ import { ListarArquivosDto } from './dto/listar-arquivos.dto.js';
 import { Arquivo } from './entities/arquivo.entity.js';
 import { ArquivoListagem } from './models/arquivo-listagem.model.js';
 import { EstatisticaPagina } from './models/estatistica-pagina.model.js';
+import { EstatisticaTotal } from './models/estatistica-total.model.js';
 
 @Controller('arquivos')
 export class ArquivosController {
@@ -34,6 +35,13 @@ export class ArquivosController {
     @Param('id', ParseIntPipe) id: number,
   ): Promise<StreamableFile> {
     return this.arquivosService.buscarArquivoOriginal(id);
+  }
+
+  @Get(':id/estatisticas/total')
+  buscarEstatisticaTotal(
+    @Param('id', ParseIntPipe) id: number,
+  ): Promise<EstatisticaTotal> {
+    return this.arquivosService.buscarEstatisticaTotal(id);
   }
 
   @Get(':id/estatisticas')

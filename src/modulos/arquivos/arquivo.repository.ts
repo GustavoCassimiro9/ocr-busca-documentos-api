@@ -73,4 +73,17 @@ export class ArquivoRepository extends Repository<Arquivo> {
       .orderBy('detalhe.pagina', 'ASC')
       .getMany();
   }
+
+  buscarDetalhesParaTotal(arquivoId: number): Promise<DetalheArquivo[]> {
+    return this.manager
+      .createQueryBuilder(DetalheArquivo, 'detalhe')
+      .select([
+        'detalhe.id',
+        'detalhe.totalPalavras',
+        'detalhe.totalLinhas',
+        'detalhe.textoNormalizado',
+      ])
+      .where('detalhe.arquivo_id = :arquivoId', { arquivoId })
+      .getMany();
+  }
 }
