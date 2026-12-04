@@ -616,3 +616,15 @@ O arquivo tem duas partes:
 **O que eu pensei:** as estatísticas por página mostram só um pedaço; pra ter uma visão do documento todo, faltava somar tudo. Assim dá pra ver de cara quantas páginas, palavras e linhas o arquivo tem e quais palavras mais aparecem nele inteiro.
 
 **O que a IA fez:** no backend, criou `GET /arquivos/:id/estatisticas/total`, que devolve total de páginas, palavras e linhas (somando as páginas) e as 10 palavras mais frequentes do arquivo todo. As palavras são recontadas a partir do texto normalizado de todas as páginas, com a mesma `EstatisticaTextoUtil`, porque somar o top 10 de cada página perderia palavras que não entraram no top de nenhuma página. No frontend, criou a interface `EstatisticaTotal`, o método no service e o componente `estatisticas-total`, um card acima das estatísticas por página que só aparece quando o arquivo já foi processado. Testou com o PDF de 2 páginas: 39 palavras (23 + 16) e 7 linhas (4 + 3).
+
+---
+
+## Prompt F12 — Aba "Por página" só com mais de uma página
+
+**Texto do prompt:**
+
+> a aba por pagina nao precisa aparecer se nao tiver mais de uma pagina
+
+**O que eu pensei:** as estatísticas ficam num card com as abas "Arquivo inteiro" e "Por página". Num arquivo de uma página só (imagem, TXT ou PDF curto), as duas abas mostrariam a mesma coisa, então a segunda só atrapalha.
+
+**O que a IA fez:** na tela de detalhe, a aba "Por página" só aparece quando o arquivo tem mais de uma página; com uma página, o card mostra só "Arquivo inteiro".
